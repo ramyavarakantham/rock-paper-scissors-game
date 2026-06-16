@@ -1,122 +1,166 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
+// The three possible moves. Keeping them in an array makes it easy
+// for the computer to pick one at random.
+const CHOICES = [
+  { name: "rock", emoji: "🪨" },
+  { name: "paper", emoji: "📄" },
+  { name: "scissors", emoji: "✂️" },
+];
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+// Given the player's move and the computer's move, decide the outcome.
+function getResult(player, computer) {
+  if (player === computer) return "It's a tie!";
 
-      <div className="ticks"></div>
+  const playerWins =
+    (player === "rock" && computer === "scissors") ||
+    (player === "paper" && computer === "rock") ||
+    (player === "scissors" && computer === "paper");
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  return playerWins ? "You win! 🎉" : "Computer wins 🤖";
 }
 
-export default App
+export default function App() {
+  const [playerChoice, setPlayerChoice] = useState(null);
+  const [computerChoice, setComputerChoice] = useState(null);
+  const [result, setResult] = useState(null);
+  const [score, setScore] = useState({ you: 0, computer: 0 });
+
+  function play(choice) {
+    // Computer picks a random move at the same moment you click.
+    const compChoice = CHOICES[Math.floor(Math.random() * CHOICES.length)].name;
+    const outcome = getResult(choice, compChoice);
+
+    setPlayerChoice(choice);
+    setComputerChoice(compChoice);
+    setResult(outcome);
+
+    if (outcome.startsWith("You win")) setScore((s) => ({ ...s, you: s.you + 1 }));
+    else if (outcome.startsWith("Computer")) setScore((s) => ({ ...s, computer: s.computer + 1 }));
+  }
+
+  function reset() {
+    setPlayerChoice(null);
+    setComputerChoice(null);
+    setResult(null);
+    setScore({ you: 0, computer: 0 });
+  }
+
+  const emojiFor = (name) => CHOICES.find((c) => c.name === name)?.emoji;
+
+  return (
+    <div style={styles.page}>
+      <div style={styles.card}>
+        <h1 style={styles.title}>Rock · Paper · Scissors</h1>
+        <p style={styles.subtitle}>Pick your move</p>
+
+        <div style={styles.buttonRow}>
+          {CHOICES.map((c) => (
+            <button
+              key={c.name}
+              onClick={() => play(c.name)}
+              style={styles.choiceButton}
+            >
+              <span style={styles.choiceEmoji}>{c.emoji}</span>
+              <span style={styles.choiceLabel}>{c.name}</span>
+            </button>
+          ))}
+        </div>
+
+        {result && (
+          <div style={styles.resultArea}>
+            <div style={styles.matchup}>
+              <div style={styles.side}>
+                <div style={styles.bigEmoji}>{emojiFor(playerChoice)}</div>
+                <div style={styles.sideLabel}>You</div>
+              </div>
+              <div style={styles.vs}>vs</div>
+              <div style={styles.side}>
+                <div style={styles.bigEmoji}>{emojiFor(computerChoice)}</div>
+                <div style={styles.sideLabel}>Computer</div>
+              </div>
+            </div>
+            <div style={styles.result}>{result}</div>
+          </div>
+        )}
+
+        <div style={styles.score}>
+          You {score.you} — {score.computer} Computer
+        </div>
+        <button onClick={reset} style={styles.resetButton}>
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  page: {
+    minHeight: "100%",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontFamily: "system-ui, sans-serif",
+    padding: 24,
+  },
+  card: {
+    background: "#ffffff",
+    border: "1px solid #e5e7eb",
+    borderRadius: 16,
+    padding: 32,
+    maxWidth: 420,
+    width: "100%",
+    textAlign: "center",
+    boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
+  },
+  title: { margin: 0, fontSize: 24, color: "#111827" },
+  subtitle: { marginTop: 4, marginBottom: 24, color: "#6b7280" },
+  buttonRow: { display: "flex", gap: 12, justifyContent: "center" },
+  choiceButton: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: 6,
+    padding: "16px 18px",
+    fontSize: 14,
+    background: "#f9fafb",
+    border: "2px solid #e5e7eb",
+    borderRadius: 12,
+    cursor: "pointer",
+    textTransform: "capitalize",
+    color: "#374151",
+  },
+  choiceEmoji: { fontSize: 32 },
+  choiceLabel: { fontWeight: 600 },
+  resultArea: { marginTop: 28 },
+  matchup: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 20,
+  },
+  side: { display: "flex", flexDirection: "column", alignItems: "center" },
+  bigEmoji: { fontSize: 48 },
+  sideLabel: { color: "#6b7280", fontSize: 13, marginTop: 4 },
+  vs: { color: "#9ca3af", fontWeight: 700 },
+  result: { marginTop: 16, fontSize: 20, fontWeight: 700, color: "#111827" },
+  score: {
+    marginTop: 24,
+    paddingTop: 16,
+    borderTop: "1px solid #f3f4f6",
+    color: "#6b7280",
+    fontSize: 14,
+  },
+  resetButton: {
+    marginTop: 16,
+    padding: "8px 20px",
+    fontSize: 14,
+    fontWeight: 600,
+    color: "#374151",
+    background: "#ffffff",
+    border: "2px solid #e5e7eb",
+    borderRadius: 8,
+    cursor: "pointer",
+  },
+};
